@@ -54,3 +54,10 @@ export function deleteCar(id) {
     method: 'DELETE',
   })
 }
+
+export function registerUser(payload) {
+  return request('/auth/register/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}

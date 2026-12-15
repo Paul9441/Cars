@@ -64,3 +64,16 @@ class CarAPITests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['status'], 'ok')
+
+    def test_register_user(self):
+        payload = {
+            'username': 'driver1',
+            'email': 'driver1@example.com',
+            'full_name': 'Alex Rivera',
+            'password': 'StrongPassword123!',
+        }
+        response = self.client.post('/api/auth/register/', payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['username'], 'driver1')
+        self.assertEqual(response.data['first_name'], 'Alex')
+        self.assertNotIn('password', response.data)

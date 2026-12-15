@@ -5,7 +5,16 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from .models import Car
-from .serializers import CarSerializer
+from .serializers import CarSerializer, RegisterSerializer
+
+
+@api_view(['POST'])
+def register_user(request):
+    """Register a new user account."""
+    serializer = RegisterSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    user = serializer.save()
+    return Response(RegisterSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(['GET'])

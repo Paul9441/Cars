@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createCar, deleteCar, fetchCars, updateCar } from './api/carsApi'
 import Header from './components/Header'
 import HomePage from './components/HomePage'
+import RegisterModal from './components/RegisterModal'
 import './App.css'
 
 const INITIAL_FORM = {
@@ -41,6 +42,8 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [registerOpen, setRegisterOpen] = useState(false)
+  const [registeredUser, setRegisteredUser] = useState(null)
   const makeInputRef = useRef(null)
 
   useEffect(() => {
@@ -173,6 +176,7 @@ export default function App() {
         totalCars={cars.length}
         availableOnly={availableOnly}
         fuelType={fuelType}
+        registeredUser={registeredUser}
         onNavigate={(nextPage) => {
           if (nextPage === 'inventory') {
             setAvailableOnly(false)
@@ -183,6 +187,13 @@ export default function App() {
         onToggleAvailableFilter={handleToggleAvailableFilter}
         onToggleEcoFilter={handleToggleEcoFilter}
         onAddCarClick={() => navigateTo('inventory', true)}
+        onOpenRegister={() => setRegisterOpen(true)}
+      />
+
+      <RegisterModal
+        open={registerOpen}
+        onClose={() => setRegisterOpen(false)}
+        onRegistered={(user) => setRegisteredUser(user)}
       />
 
       <div className="page">
