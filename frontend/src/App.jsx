@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createCar, deleteCar, fetchCars, fetchHealth, updateCar } from './api/carsApi'
+import { createCar, deleteCar, fetchCars, updateCar } from './api/carsApi'
 import Header from './components/Header'
 import HomePage from './components/HomePage'
 import './App.css'
@@ -19,6 +19,7 @@ const INITIAL_FORM = {
 
 const FUEL_OPTIONS = [
   { value: '', label: 'All Fuel Types' },
+  { value: 'electric,hybrid', label: 'Electric & Hybrid' },
   { value: 'petrol', label: 'Petrol' },
   { value: 'diesel', label: 'Diesel' },
   { value: 'electric', label: 'Electric' },
@@ -32,9 +33,9 @@ function getPageFromHash() {
 export default function App() {
   const [page, setPage] = useState(getPageFromHash)
   const [cars, setCars] = useState([])
-  const [health, setHealth] = useState({ status: 'checking', database: '' })
   const [search, setSearch] = useState('')
   const [fuelType, setFuelType] = useState('')
+  const [availableOnly, setAvailableOnly] = useState(false)
   const [form, setForm] = useState(INITIAL_FORM)
   const [editingId, setEditingId] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -65,18 +66,14 @@ export default function App() {
     setLoading(true)
     setError('')
     try {
-      const [carsData, healthData] = await Promise.all([
-        fetchCars({ search, fuelType }),
-        fetchHealth().catch((err) => ({ status: 'error', detail: err.message })),
-      ])
+      const carsData = await fetchCars({ search, fuelType, availableOnly })
       setCars(carsData)
-      setHealth(healthData)
     } catch (err) {
       setError(err.message || 'Failed to load cars from backend API.')
     } finally {
       setLoading(false)
     }
-  }, [search, fuelType])
+  }, [search, fuelType, availableOnly])
 
   useEffect(() => {
     loadData()
@@ -157,13 +154,34 @@ export default function App() {
     }
   }
 
+  function handleToggleAvailableFilter() {
+    setAvailableOnly((prev) => (page === 'inventory' ? !prev : true))
+    navigateTo('inventory')
+  }
+
+  function handleToggleEcoFilter() {
+    setFuelType((prev) =>
+      page === 'inventory' && prev === 'electric,hybrid' ? '' : 'electric,hybrid'
+    )
+    navigateTo('inventory')
+  }
+
   return (
     <div className="app-shell">
       <Header
         page={page}
         totalCars={cars.length}
-        health={health}
-        onNavigate={(nextPage) => navigateTo(nextPage)}
+        availableOnly={availableOnly}
+        fuelType={fuelType}
+        onNavigate={(nextPage) => {
+          if (nextPage === 'inventory') {
+            setAvailableOnly(false)
+            setFuelType('')
+          }
+          navigateTo(nextPage)
+        }}
+        onToggleAvailableFilter={handleToggleAvailableFilter}
+        onToggleEcoFilter={handleToggleEcoFilter}
         onAddCarClick={() => navigateTo('inventory', true)}
       />
 
@@ -173,7 +191,6 @@ export default function App() {
         {page === 'home' ? (
           <HomePage
             cars={cars}
-            health={health}
             onNavigateInventory={() => navigateTo('inventory')}
             onAddCarClick={() => navigateTo('inventory', true)}
           />
@@ -323,6 +340,14 @@ export default function App() {
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  className={`filter-toggle ${availableOnly ? 'active' : ''}`}
+                  aria-pressed={availableOnly}
+                  onClick={() => setAvailableOnly((prev) => !prev)}
+                >
+                  Available
+                </button>
               </div>
             </div>
 

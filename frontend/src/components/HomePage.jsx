@@ -1,6 +1,6 @@
 import heroCarImage from '../assets/hero-car.jpg'
 
-export default function HomePage({ cars, health, onNavigateInventory, onAddCarClick }) {
+export default function HomePage({ cars, onNavigateInventory, onAddCarClick }) {
   const totalCars = cars.length
   const availableCars = cars.filter((car) => car.is_available)
   const ecoCars = cars.filter(
@@ -50,9 +50,7 @@ export default function HomePage({ cars, health, onNavigateInventory, onAddCarCl
         </div>
         <div className="stat-card">
           <span className="stat-label">Backend Database</span>
-          <strong className="stat-value">
-            {health.status === 'ok' ? 'PostgreSQL' : 'Configured'}
-          </strong>
+          <strong className="stat-value">PostgreSQL</strong>
         </div>
       </section>
 

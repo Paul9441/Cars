@@ -26,14 +26,11 @@ async function request(path, options = {}) {
   return data
 }
 
-export function fetchHealth() {
-  return request('/health/')
-}
-
-export function fetchCars({ search = '', fuelType = '' } = {}) {
+export function fetchCars({ search = '', fuelType = '', availableOnly = false } = {}) {
   const params = new URLSearchParams()
   if (search) params.set('search', search)
   if (fuelType) params.set('fuel_type', fuelType)
+  if (availableOnly) params.set('is_available', 'true')
   const query = params.toString()
   return request(`/cars/${query ? `?${query}` : ''}`)
 }

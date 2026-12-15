@@ -1,18 +1,24 @@
 export default function Navbar({
   page,
   totalCars,
+  availableOnly,
+  fuelType,
   mobileOpen,
   onNavigate,
+  onToggleAvailableFilter,
+  onToggleEcoFilter,
   onAddCarClick,
   onCloseMobile,
 }) {
+  const isEcoActive = fuelType === 'electric,hybrid'
+
   function handleNav(target) {
     onNavigate(target)
     onCloseMobile()
   }
 
-  function handleAddCar() {
-    onAddCarClick()
+  function handleFilter(callback) {
+    callback()
     onCloseMobile()
   }
 
@@ -36,7 +42,7 @@ export default function Navbar({
         <li>
           <button
             type="button"
-            className={`nav-link ${page === 'inventory' ? 'active' : ''}`}
+            className={`nav-link ${page === 'inventory' && !availableOnly && !isEcoActive ? 'active' : ''}`}
             aria-current={page === 'inventory' ? 'page' : undefined}
             onClick={() => handleNav('inventory')}
           >
@@ -46,7 +52,26 @@ export default function Navbar({
         </li>
       </ul>
 
-      <button type="button" className="nav-cta" onClick={handleAddCar}>
+      <div className="nav-quick-filters" aria-label="Quick filters">
+        <button
+          type="button"
+          className={`nav-chip ${page === 'inventory' && availableOnly ? 'active' : ''}`}
+          aria-pressed={page === 'inventory' && availableOnly}
+          onClick={() => handleFilter(onToggleAvailableFilter)}
+        >
+          Available
+        </button>
+        <button
+          type="button"
+          className={`nav-chip ${page === 'inventory' && isEcoActive ? 'active' : ''}`}
+          aria-pressed={page === 'inventory' && isEcoActive}
+          onClick={() => handleFilter(onToggleEcoFilter)}
+        >
+          Electric / Hybrid
+        </button>
+      </div>
+
+      <button type="button" className="nav-cta" onClick={() => handleFilter(onAddCarClick)}>
         + Add Car
       </button>
     </nav>

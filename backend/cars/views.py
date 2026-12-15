@@ -49,7 +49,8 @@ class CarViewSet(viewsets.ModelViewSet):
                 | Q(color__icontains=search)
             )
         if fuel_type:
-            queryset = queryset.filter(fuel_type=fuel_type)
+            fuel_types = [item.strip() for item in fuel_type.split(',') if item.strip()]
+            queryset = queryset.filter(fuel_type__in=fuel_types)
         if is_available in ('true', 'false'):
             queryset = queryset.filter(is_available=(is_available == 'true'))
 

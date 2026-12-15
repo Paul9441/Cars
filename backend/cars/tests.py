@@ -51,6 +51,10 @@ class CarAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
 
+        multi_response = self.client.get('/api/cars/?fuel_type=electric,hybrid&is_available=true')
+        self.assertEqual(multi_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(multi_response.data), 1)
+
         empty_response = self.client.get('/api/cars/?fuel_type=electric')
         self.assertEqual(empty_response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(empty_response.data), 0)
