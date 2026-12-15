@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createCar, deleteCar, fetchCars, fetchHealth, updateCar } from './api/carsApi'
+import Header from './components/Header'
 import HomePage from './components/HomePage'
 import './App.css'
 
@@ -157,51 +158,26 @@ export default function App() {
   }
 
   return (
-    <div className="page">
-      <header className="topbar">
-        <div className="brand-group">
-          <div>
-            <h1>Cars</h1>
-            <p className="subtitle">Vite + React frontend · Django core + PostgreSQL backend</p>
-          </div>
-          <nav className="nav-tabs" aria-label="Primary">
-            <button
-              type="button"
-              className={`nav-tab ${page === 'home' ? 'active' : ''}`}
-              onClick={() => navigateTo('home')}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              className={`nav-tab ${page === 'inventory' ? 'active' : ''}`}
-              onClick={() => navigateTo('inventory')}
-            >
-              Inventory
-            </button>
-          </nav>
-        </div>
+    <div className="app-shell">
+      <Header
+        page={page}
+        totalCars={cars.length}
+        health={health}
+        onNavigate={(nextPage) => navigateTo(nextPage)}
+        onAddCarClick={() => navigateTo('inventory', true)}
+      />
 
-        <div className={`status-pill status-${health.status}`}>
-          <span className="dot" />
-          {health.status === 'ok'
-            ? `API Online (${health.database})`
-            : health.status === 'checking'
-              ? 'Checking API...'
-              : 'API / DB Offline'}
-        </div>
-      </header>
+      <div className="page">
+        {error && page === 'inventory' && <div className="alert">{error}</div>}
 
-      {error && page === 'inventory' && <div className="alert">{error}</div>}
-
-      {page === 'home' ? (
-        <HomePage
-          cars={cars}
-          health={health}
-          onNavigateInventory={() => navigateTo('inventory')}
-          onAddCarClick={() => navigateTo('inventory', true)}
-        />
-      ) : (
+        {page === 'home' ? (
+          <HomePage
+            cars={cars}
+            health={health}
+            onNavigateInventory={() => navigateTo('inventory')}
+            onAddCarClick={() => navigateTo('inventory', true)}
+          />
+        ) : (
         <main className="layout">
           <section className="card form-card">
             <h2>{editingId ? 'Edit Car' : 'Add New Car'}</h2>
@@ -405,7 +381,8 @@ export default function App() {
             )}
           </section>
         </main>
-      )}
+        )}
+      </div>
     </div>
   )
 }
